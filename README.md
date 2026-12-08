@@ -93,3 +93,8 @@ Full binades (2^52 inputs) with `lgN 22`, `mout 36` and `S 64`, checked by `veri
 - Results in the subnormal range are excluded rather than searched; their ulp does not scale with `q`.
 - Chunk generation for functions with many output binades per input binade (`sin` and `cos` at large `x`) works but produces many small chunks. Such functions need their own work distribution.
 - `tan` near its pole spends most of its time in many small chunks with short segments. It is 2–4 times slower per binade than the other functions.
+
+## License
+
+Mathri is a Public Domain ([equivalent](./LICENSE.txt)) software. This software was mostly written by Claude Opus 5.5 with some human guidance.
+
