@@ -7,6 +7,9 @@ hardness m = -log2 |distance|.
 --ref FILE   a list of hex floats (one per line, '#' comments; CORE-MATH .wc files work): every listed input
              inside the searched spans (V lines) must be a hit unless its exact m is below --mout.
 --cmp FILE   another hit file over the same spans: the inputs with exact m >= --mout must agree.
+
+A span's q of -1 means that q varies inside it (qscan); it is then recomputed per input. An "R Q i0 i1" line
+restricts the searched inputs to those with (t - 2^52) mod Q in [i0, i1).
 """
 import argparse
 import bisect
@@ -19,7 +22,7 @@ from funcs import value
 
 
 def read_hits(fn):
-    hdr, spans, hits, ovf = {}, [], {}, 0
+    hdr, spans, hits, ovf = {"res": None}, [], {}, 0
     for line in open(fn):
         p = line.split()
         if not p:
@@ -28,6 +31,8 @@ def read_hits(fn):
             hdr["func"] = p[1]
         elif p[0] == "E":
             hdr["e"], hdr["sgn"] = int(p[1]), int(p[2])
+        elif p[0] == "R":
+            hdr["res"] = (int(p[1]), int(p[2]), int(p[3]))
         elif p[0] == "V":
             spans.append((int(p[1]), int(p[2]), int(p[3])))
         elif p[0] == "OVERFLOW":
@@ -45,9 +50,14 @@ class Exact:
         return self.sgn * t * arb(2) ** (self.e - 53)
 
     def dist(self, t, q):
-        """Signed distance of Z to the nearest integer, as an arb ball (Z must be in [2^53, 2^54))."""
+        """Signed distance of Z to the nearest integer, as an arb ball (Z must be in [2^53, 2^54)).
+        q < 0 means unknown: it is derived from f(x)."""
         for prec in (256, 1024, 4096):
             ctx.prec = prec
+            if q < 0:
+                y = abs(value(self.f, self.x(t)))
+                q = int((y.log() / arb(2).log()).mid().floor().unique_fmpz())
+                q += -1 if y < arb(2) ** q else 1 if y >= arb(2) ** (q + 1) else 0
             Z = abs(value(self.f, self.x(t))) * arb(2) ** (53 - q)
             if not (Z >= arb(2) ** 53 and Z < arb(2) ** 54):
                 raise ValueError(f"t={t} q={q}: Z outside [2^53, 2^54)")
@@ -103,6 +113,8 @@ def main():
     def q_of(t):
         i = bisect.bisect_right(span_q, (t, float("inf"), 0)) - 1
         if i >= 0 and span_q[i][0] <= t < span_q[i][1]:
+            if hdr["res"] and not (hdr["res"][1] <= (t - (1 << 52)) % hdr["res"][0] < hdr["res"][2]):
+                return None
             return span_q[i][2]
         return None
 
