@@ -2,14 +2,29 @@
 
 Search for hard-to-round cases of `compoundnf(x, n) = (1+x)^n`, with `x` binary32 and `n` any 64-bit integer. It is meant to produce a CORE-MATH-style worst-case (`.wc`) list. It runs on Colab GPUs.
 
-Status: M0 done (exact cases, cost model). The search itself does not exist yet.
+Status: M1 done (CPU reference of both kernels, cross-checked). The GPU search does not exist yet.
 
 ## Usage
 
 ```sh
 python tools/exact.py -o data/exact.txt     # exact cases, n >= 2 and n <= -1
 python tools/model.py [--B 32 63] [--T 68]   # population, heuristic m_max and cost per bound |n| <= 2^B
+../.venv/Scripts/python tools/cnref.py test [--n 40] [--seed S]   # CPU reference cross-checks (python-flint)
 ```
+
+`tools/cnref.py` is the reference for the GPU kernels. It runs four checks.
+- Every sampled exact case comes out of the walk with distance 0.
+- The walk agrees with brute force (`|ℓ| ≳ 2^-16`, random windows of 2048 `n`).
+- The sweep agrees with brute force over the same windows (`2^-27 ≲ |x| ≲ 2^-20`, normal results).
+- The sweep agrees with a direct evaluation of every `n*(J, q)` (`2^-88 ≲ |x| ≲ 2^-28`, all reachable binades). The windows include `J = 2^24`, for every subnormal binade, and the top of `q = 127`.
+
+Seeds 1–3 with 40 trials pass. That covers about 10.6M cases, with no stage-1 miss.
+
+Findings for the GPU kernels:
+- **Walk precision.** Its error grows fastest while the result is subnormal: `Z` is small, and every step's truncation counts in full. With `F = 96` the bound reached 2^-68.7, so `mout = 66` needs `F = 128` or a re-anchor where the result leaves the subnormal range.
+- **Subnormal windows.** A subnormal boundary `(J, q = −126 − s)` has the spacing of `J >> s`, so its window is 2^s times wider. The sweep therefore widens the lookup by the trailing zeros of `J`.
+- **Second-order term.** The window needs a factor `1 + 2^(1−mout)` for the second-order term of `exp`. This matters only at small `mout`.
+- **Sweep error.** With the degree-5 table, pieces of 256 and `K = 160`, the error is at most 2^-17.9 of the window at `mout ≤ 65`. The ratio grows like 2^mout, so at `mout = 66` the margin is about 2^-8.
 
 ## Domain and exclusions
 
