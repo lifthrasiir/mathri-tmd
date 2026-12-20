@@ -2,7 +2,7 @@
 
 Search for hard-to-round cases of `compoundnf(x, n) = (1+x)^n`, with `x` binary32 and `n` any 64-bit integer. It is meant to produce a CORE-MATH-style worst-case (`.wc`) list. It runs on Colab GPUs.
 
-Status: M1 done (CPU reference of both kernels, cross-checked). The GPU search does not exist yet.
+Status: M2 done (GPU walk kernel, checked against the CPU reference). The sweep kernel (M3) is next.
 
 ## Usage
 
@@ -10,7 +10,27 @@ Status: M1 done (CPU reference of both kernels, cross-checked). The GPU search d
 python tools/exact.py -o data/exact.txt     # exact cases, n >= 2 and n <= -1
 python tools/model.py [--B 32 63] [--T 68]   # population, heuristic m_max and cost per bound |n| <= 2^B
 ../.venv/Scripts/python tools/cnref.py test [--n 40] [--seed S]   # CPU reference cross-checks (python-flint)
+./build.ps1                                  # build\cnwalk.exe with hipcc (local); build.sh: nvcc (Colab, ARCH=sm_75)
+build/cnwalk binade SIGN EXPO T0 T1 mout B OUT   # walk every n of x = ±t*2^(EXPO-23), t in [T0, T1)
+../.venv/Scripts/python tools/cnwalk.py check [--n 200] [--seed S] [--B 512]   # GPU walk against the reference
 ```
+
+The walk (`src/walk.cu`) keeps `r = Z·2^(q−127)`, with `Z` a normalized 128-bit integer.
+- **Steps.** `Z ← Z ± ⌊Z·t / 2^(23−e)⌋`, from 32×32-bit products. For `x ≥ 1` it is a 128-bit multiply.
+- **Anchors.** Each thread starts its block at `(1+x)^n0`, computed exactly by square-and-multiply in 128-bit floating point, with a long-division reciprocal for `n0 < 0`.
+- **Error bound.** It is `9|n0| + 8` plus 3 units per step (`2/(1+x) + 2` for `x < 0`), in units of `Z` (2^-128 relative).
+- **Hits.** Each `n` is checked against the boundaries of its binade, with the subnormal grid and the midpoint `2^-150` from below as rare cases.
+- **Output.** Each candidate is a line `x n d e`: the 128-bit distance and its error bound.
+
+`cnwalk.py check` compares the kernel with the CPU reference in four ways.
+- Brute force over random windows, including windows that reach past both ends of the range into saturation.
+- The binade mode over the whole `n` range of a few `x`.
+- The exact-case list.
+- Every reported distance against its exact value. The error stays within the bound with a factor 2^-1.8 to spare, and below 2^-81 in `Z` units.
+
+Throughput near `|x| = 2^-16`, for all 2^50.6 walk steps:
+- RX 7900 XTX: about 1.2·10^11 steps/s, so about 4.5 h.
+- Colab T4: 3.6·10^10 steps/s, so about 12.5 h, or about 16 units. The same checks pass there with the nvcc build.
 
 `tools/cnref.py` is the reference for the GPU kernels. It runs four checks.
 - Every sampled exact case comes out of the walk with distance 0.
