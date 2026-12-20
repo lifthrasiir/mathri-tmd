@@ -68,16 +68,26 @@ def nstar(X_, J, q):
     return (arb(J).log() + (q - 24) * cnref.LN2) / X_.l
 
 
-def stage2(X_, J, q, mout, nlim=(cnref.NMIN, cnref.NMAX)):
-    """The n near the boundary (J, q) that are cases at level mout."""
+def stage2_cases(X_, J, q, mout, nlim=(cnref.NMIN, cnref.NMAX)):
+    """[(n, exact(X_, n))] for the n near the boundary (J, q) that are cases at level mout."""
     sh = max(0, -126 - q)
     la = float(abs(X_.l).mid())
     w = 2.0 ** -mout / ((J >> sh) * la) * 1.01 + 2.0 ** -40
     ns = nstar(X_, J, q)
     base = cnref.floor_arb(ns)
     m = float((ns - base).mid())
-    return {n for n in range(base + math.floor(m - w), base + math.ceil(m + w) + 1)
-            if nlim[0] <= n <= nlim[1] and cnref.is_case(cnref.exact(X_, n), mout)}
+    out = []
+    for n in range(base + math.floor(m - w), base + math.ceil(m + w) + 1):
+        if nlim[0] <= n <= nlim[1]:
+            e = cnref.exact(X_, n)
+            if cnref.is_case(e, mout):
+                out.append((n, e))
+    return out
+
+
+def stage2(X_, J, q, mout, nlim=(cnref.NMIN, cnref.NMAX)):
+    """The n near the boundary (J, q) that are cases at level mout."""
+    return {n for n, _ in stage2_cases(X_, J, q, mout, nlim)}
 
 
 def stage2_all(cands, mout, nlim=(cnref.NMIN, cnref.NMAX)):

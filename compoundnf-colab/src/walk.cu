@@ -336,12 +336,16 @@ int main(int argc, char** argv) {
     u32 m = cnt < cap ? cnt : cap;
     std::vector<Cand> c(m);
     if (m) CK(cudaMemcpy(c.data(), dout, sizeof(Cand) * m, cudaMemcpyDeviceToHost));
+    const bool brief = getenv("CN_BRIEF") != nullptr;  // production: no distances
     FILE* o = fopen(outpath, "w");
     if (!o) usage();
     for (u32 i = 0; i < m; ++i) {
         float x;
         memcpy(&x, &c[i].xbits, 4);
-        fprintf(o, "%a %lld %016llx%016llx %llu\n", (double)x, (long long)c[i].n, c[i].dhi, c[i].dlo, c[i].e);
+        if (brief)
+            fprintf(o, "%a %lld\n", (double)x, (long long)c[i].n);
+        else
+            fprintf(o, "%a %lld %016llx%016llx %llu\n", (double)x, (long long)c[i].n, c[i].dhi, c[i].dlo, c[i].e);
     }
     fclose(o);
     fprintf(stderr, "%u candidates%s, %.3g steps, %.3f s, %.3g steps/s\n", cnt, cnt > cap ? " (OVERFLOW)" : "", steps, dt,

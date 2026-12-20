@@ -13,6 +13,7 @@
 //   cnsweep list ITEMS mout LTAB OUT               ITEMS: lines "xhex Ja Jb qa qb"; one workgroup per line
 //   cnsweep binade SIGN EXPO T0 T1 mout LTAB OUT   x = (-1)^SIGN * t * 2^(EXPO-23), t in [T0, T1), EXPO <= -17
 #include "fixed.h"
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstring>
@@ -340,8 +341,12 @@ int main(int argc, char** argv) {
     CK(cudaMalloc(&ditems, sizeof(Item) * (items.size() ? items.size() : 1)));
     CK(cudaMemcpy(ditems, items.data(), sizeof(Item) * items.size(), cudaMemcpyHostToDevice));
     double t_start = now();
-    if (items.size()) k_sweep<<<(unsigned)items.size(), 256>>>(ditems, (u32)items.size(), mout, dlt, dout, dcnt, cap);
-    CK(cudaGetLastError());
+    // at most 2^20 workgroups per launch: HIP refuses grids of 2^32 threads or more
+    for (size_t off = 0; off < items.size(); off += 1u << 20) {
+        u32 m = (u32)std::min(items.size() - off, (size_t)1 << 20);
+        k_sweep<<<m, 256>>>(ditems + off, m, mout, dlt, dout, dcnt, cap);
+        CK(cudaGetLastError());
+    }
     CK(cudaDeviceSynchronize());
     double dt = now() - t_start;
     u32 cnt;
@@ -349,12 +354,16 @@ int main(int argc, char** argv) {
     u32 m = cnt < cap ? cnt : cap;
     std::vector<Cand> c(m);
     if (m) CK(cudaMemcpy(c.data(), dout, sizeof(Cand) * m, cudaMemcpyDeviceToHost));
+    const bool brief = getenv("CN_BRIEF") != nullptr;  // production: no distances
     FILE* o = fopen(outpath, "w");
     if (!o) usage();
     for (u32 i = 0; i < m; ++i) {
         float x;
         memcpy(&x, &c[i].xbits, 4);
-        fprintf(o, "%a %u %d %016llx%016llx %.17g\n", (double)x, c[i].J, c[i].q, c[i].dhi, c[i].dlo, c[i].e);
+        if (brief)
+            fprintf(o, "%a %u %d\n", (double)x, c[i].J, c[i].q);
+        else
+            fprintf(o, "%a %u %d %016llx%016llx %.17g\n", (double)x, c[i].J, c[i].q, c[i].dhi, c[i].dlo, c[i].e);
     }
     fclose(o);
     fprintf(stderr, "%u candidates%s, %zu items, %.3g J-steps, %.3f s, %.3g J-steps/s\n", cnt,
