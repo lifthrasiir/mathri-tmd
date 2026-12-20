@@ -2,7 +2,7 @@
 
 Search for hard-to-round cases of `compoundnf(x, n) = (1+x)^n`, with `x` binary32 and `n` any 64-bit integer. It is meant to produce a CORE-MATH-style worst-case (`.wc`) list. It runs on Colab GPUs.
 
-Status: M2 done (GPU walk kernel, checked against the CPU reference). The sweep kernel (M3) is next.
+Status: M3 done (GPU walk and sweep kernels, checked against the CPU reference). Production runs and the `.wc` output (M4) are next.
 
 ## Usage
 
@@ -13,6 +13,9 @@ python tools/model.py [--B 32 63] [--T 68]   # population, heuristic m_max and c
 ./build.ps1                                  # build\cnwalk.exe with hipcc (local); build.sh: nvcc (Colab, ARCH=sm_75)
 build/cnwalk binade SIGN EXPO T0 T1 mout B OUT   # walk every n of x = ±t*2^(EXPO-23), t in [T0, T1)
 ../.venv/Scripts/python tools/cnwalk.py check [--n 200] [--seed S] [--B 512]   # GPU walk against the reference
+../.venv/Scripts/python tools/ltab.py -o data/ltab.bin   # ln(J0/2^24) table for the sweep (2 MB)
+build/cnsweep binade SIGN EXPO T0 T1 mout data/ltab.bin OUT   # sweep every boundary of x = ±t*2^(EXPO-23), EXPO <= -17
+../.venv/Scripts/python tools/cnsweep.py check [--n 30] [--seed S]   # GPU sweep against the reference
 ```
 
 The walk (`src/walk.cu`) keeps `r = Z·2^(q−127)`, with `Z` a normalized 128-bit integer.
@@ -31,6 +34,29 @@ The walk (`src/walk.cu`) keeps `r = Z·2^(q−127)`, with `Z` a normalized 128-b
 Throughput near `|x| = 2^-16`, for all 2^50.6 walk steps:
 - RX 7900 XTX: about 1.2·10^11 steps/s, so about 4.5 h.
 - Colab T4: 3.6·10^10 steps/s, so about 12.5 h, or about 16 units. The same checks pass there with the nvcc build.
+
+The sweep (`src/sweep.cu`) runs one workgroup per `x` (per item: a `J` range and a `q` range).
+- **Setup per `x`.** `|1/ℓ|` in 96.160 fixed point, from the series of `log1p(x)/x` and a Newton reciprocal in 256 bits. The sorted table of `q·κ mod 1` in shared memory, with a 256-bucket index.
+- **Setup per piece of 256 boundaries.** The forward differences of the degree-5 Taylor polynomial of `g` at `J0`, from `ln(J0/2^24)` (`data/ltab.bin`). They are computed with 160 fractional bits and rounded once to 128.
+- **Per boundary.** One table lookup of `−g(J) mod 1`, widened by `2^tz` for the subnormal binades that `J`'s trailing zeros allow, then five 128-bit additions.
+- **Error bound, in units of 2^-128 of `n`.**
+  - The Taylor remainder `i^6 / (6·J0^6·|ℓ|)`.
+  - `Σ_k C(256, k) / 2` for the rounded differences.
+  - 256 for the `q` table.
+- **Items.** `x` with `2^63·|ℓ| < ln2/2` reach less than a binade on each side of 1, so they get two small items (`q = 0` above 1, `q = −1` below).
+- **Stage 2.** A candidate is `(x, J, q)`; `tools/cnsweep.py` computes `n* = ln(J·2^(q−24))/ℓ` with arb and checks every `n` within the window exactly.
+
+`cnsweep.py check` compares the kernel with the CPU reference in four ways.
+- Direct evaluation of every `n*(J, q)` for `2^-88 ≲ |x| ≲ 2^-28`, over all reachable binades, `J = 2^24` and the top of `q = 127` included.
+- Brute force over `n` windows for `2^-27 ≲ |x| < 2^-16`.
+- The binade mode for tiny `|x|`, against direct evaluation over generous ranges.
+- Every reported `n* mod 1` against its exact value. The remainder bound is nearly attained, so the observed error/bound ratio is 2^-0.03.
+
+Seeds 1–4 pass, about 58M cases in all.
+
+A first version took the Taylor remainder as `Π(P−k)`, which is the interpolation form; the bound check caught it. It also bounded the rounding of 128-bit differences by 4096 units, where the true bound is about 2^42.8. No check could catch that, since actual errors are far from the worst case.
+
+Throughput on an RX 7900 XTX is about 5.5–6.3·10^10 boundaries/s, so all 2^53.5 sweep steps would take about 2.7 days. A T4 should manage about 0.3 of that: about 9 days, or about 290 units.
 
 `tools/cnref.py` is the reference for the GPU kernels. It runs four checks.
 - Every sampled exact case comes out of the walk with distance 0.
