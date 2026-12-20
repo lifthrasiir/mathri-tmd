@@ -1,6 +1,6 @@
 """Run plan chunks on Colab GPU VMs (tools/run.py batch / run-list), fetching results every few minutes.
 
-    colab_runner.py [--slots 3] [--floor 10] [--probe-every 30]
+    colab_runner.py [--slots 3] [--floor 10] [--probe-every 30] [--adopt NAME:GPU]...
 
 Each slot holds one VM and feeds it batches of about an hour, claimed from the front of the plan (the local XTX
 takes them from the end). The VM keeps a tarball of its finished chunks, fetched at every check, so stopping a VM
@@ -34,10 +34,12 @@ stopping = threading.Event()
 
 JOB = r'''set -e
 cd /content/w/cn
-if [ ! -x build/cnsweep ]; then
-  python3 -m pip -q install python-flint
+python3 -c 'import flint' 2>/dev/null || python3 -m pip -q install python-flint
+h=$(cat src/* build.sh | md5sum)
+if [ ! -x build/cnsweep ] || [ "$(cat build/.src 2>/dev/null)" != "$h" ]; then
   cc=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader | head -1 | tr -d .)
   ARCH=sm_$cc bash build.sh
+  echo "$h" > build/.src
 fi
 nvidia-smi --query-gpu=name --format=csv,noheader
 rm -f /content/w/res.tgz
@@ -225,6 +227,9 @@ class Runner:
 
     def main(self):
         n = self.args.slots
+        for a in self.args.adopt:
+            name, gpu = a.split(':')
+            self.start(self.index(), Slot(self, name, gpu))
         last_probe = 0
         extra_refused = False
         awaiting = False  # a T4 retires to free a session for an L4 attempt
@@ -275,6 +280,7 @@ def main():
     ap.add_argument('--slots', type=int, default=3)
     ap.add_argument('--floor', type=float, default=10)
     ap.add_argument('--probe-every', type=float, default=30)
+    ap.add_argument('--adopt', action='append', default=[], help='use a running VM of colabjob.py, e.g. cn-l4-1:L4')
     args = ap.parse_args()
     r = Runner(args)
     try:

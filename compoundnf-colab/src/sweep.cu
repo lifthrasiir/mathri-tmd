@@ -151,6 +151,10 @@ __global__ void k_sweep(const Item* items, u32 nitems, int mout, const u64* ltab
         ecoef += cb / 2;
         cb = cb * (P - kk) / (kk + 1);
     }
+    // the remainder bound P^6 / (6 J0^6 |l|) and the window 2^-mout / (J0 |l|) (units of 2^-128) are RBASE / J0^6
+    // and WBASE / J0
+    const double RBASE = ldexp(pow((double)P, 6) / (6.0 * lab), 128) * (1 + ldexp(1.0, -39));
+    const double WBASE = ldexp(1.0, 128 - mout) / lab * (1 + ldexp(1.0, 1 - mout) + ldexp(1.0, -20)) * (1 + ldexp(1.0, -39));
     const u32 k0 = (it.Ja - (1u << 24)) / P, k1 = (it.Jb - (1u << 24) + P - 1) / P;
     for (u32 k = k0 + tid; k < k1; k += nt) {
         const u32 J0 = (1u << 24) + k * P;
@@ -190,10 +194,11 @@ __global__ void k_sweep(const Item* items, u32 nitems, int mout, const u64* ltab
         //  - the Taylor remainder i^6/6! * max|g^(6)| = i^6 / (6 J0^6 |l|) for i < P;
         //  - the rounded differences: sum_k C(P, k) / 2 after P steps;
         //  - the table q*kappa: |q| <= 150 units, and the truncations above, far below 1 unit.
-        double jd = (double)J0;
-        double rem = pow((double)P / jd, 6) / (6.0 * lab) * (1 + ldexp(1.0, -40));
-        const double E = ldexp(rem, 128) + ecoef + 256.0;
-        const double W0 = ldexp(1.0, 128 - mout) / (jd * lab) * (1 + ldexp(1.0, 1 - mout) + ldexp(1.0, -20));
+        // Few FP64 operations here: some GPUs run them at 1/64 rate. 1/J0 to 2^-47 from a float reciprocal and one
+        // Newton step; RBASE and WBASE carry a 2^-40 margin for it.
+        const double jd = (double)J0, r0 = (double)(1.0f / (float)J0), r = r0 * (2.0 - jd * r0), r2 = r * r;
+        const double E = RBASE * (r2 * r2 * r2) + ecoef + 256.0;
+        const double W0 = WBASE * r;
         const u128 Wn = d2u128_up(W0 + E);  // the window plus the error, for normal binades
         const u128 WIDE = (u128)1 << 126;
         u32 ja = J0 > it.Ja ? J0 : it.Ja, jb = J0 + P < it.Jb ? J0 + P : it.Jb;

@@ -17,7 +17,7 @@ import cnref  # noqa: E402
 from flint import arb  # noqa: E402
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXE = os.path.join(HERE, 'build', 'cnsweep.exe' if os.name == 'nt' else 'cnsweep')
+EXE = os.environ.get('CN_SWEEP_EXE') or os.path.join(HERE, 'build', 'cnsweep.exe' if os.name == 'nt' else 'cnsweep')
 LTAB = os.path.join(HERE, 'data', 'ltab.bin')
 J_LO, J_HI = cnref.J_LO, cnref.J_HI
 
