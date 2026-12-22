@@ -1,0 +1,39 @@
+﻿{'base': 'square', 'm': 2, 'dim': 14, 'logI': 2, 'n_good': 7, 'vanish': [0, 1, 2, 3, 4, 5], 'lll': 0.0} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 4, 'n_good': 7, 'vanish': [0, 1, 2, 3, 4, 5], 'lll': 0.0} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 6, 'n_good': 7, 'vanish': [0, 1, 2, 3, 4, 5], 'lll': 0.0} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 8, 'n_good': 7, 'vanish': [0, 1, 2, 3, 4, 5], 'lll': 0.0} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 10, 'n_good': 7, 'vanish': [0, 1, 2, 3, 4, 5], 'lll': 0.0} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 12, 'n_good': 7, 'vanish': [0, 1, 2, 3, 4, 5], 'lll': 0.0} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 14, 'n_good': 5, 'vanish': [0, 1, 2, 3, 4, 5], 'lll': 0.0} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 16, 'n_good': 5, 'vanish': [0, 1, 2, 3, 4], 'lll': 0.0} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 18, 'n_good': 5, 'vanish': [0, 1, 2, 3, 4], 'lll': 0.0} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 20, 'n_good': 5, 'vanish': [0, 1, 2, 3, 4], 'lll': 0.0} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 22, 'n_good': 5, 'vanish': [0, 1, 2, 3, 4], 'lll': 0.0} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 24, 'n_good': 5, 'vanish': [0, 1, 2, 3, 4], 'lll': 0.0} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 26, 'n_good': 5, 'vanish': [0, 1, 2, 3, 4], 'lll': 0.0} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 28, 'n_good': 5, 'vanish': [0, 1, 2, 3, 4], 'lll': 0.01} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 30, 'n_good': 5, 'vanish': [0, 1, 2, 3, 4], 'lll': 0.01} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 32, 'n_good': 5, 'vanish': [0, 1, 2, 3, 4], 'lll': 0.01} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 34, 'n_good': 5, 'vanish': [0, 1, 2, 3, 4], 'lll': 0.01} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 36, 'n_good': 5, 'vanish': [0, 1, 2, 3, 4], 'lll': 0.01} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 38, 'n_good': 5, 'vanish': [0, 1, 2, 3, 4], 'lll': 0.01} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 40, 'n_good': 5, 'vanish': [0, 1, 2, 3, 4], 'lll': 0.01} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 42, 'n_good': 5, 'vanish': [0, 1, 2, 3, 4], 'lll': 0.01} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 44, 'n_good': 4, 'vanish': [0, 1, 2, 3, 4], 'lll': 0.01} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 46, 'n_good': 4, 'vanish': [0, 1, 2, 3, 5], 'lll': 0.01} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 48, 'n_good': 4, 'vanish': [0, 1, 2, 3, 5], 'lll': 0.01} ok
+{'base': 'square', 'm': 2, 'dim': 14, 'logI': 50, 'n_good': 4, 'vanish': [0, 1, 2, 3], 'lll': 0.01} ok
+python.exe : Traceback (most recent call last):
+At line:1 char:819
++ ... oding utf8; & "D:\Dropbox\Works-doremi\exp\mathri-tmd\.venv\Scripts\p ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\senokay\AppData\Local\Temp\claude\s\936399809076\scratchpad\lattice\copA.py", line 43, in <module>
+    r = run_A(63, T, logI, m, base)
+  File "C:\Users\senokay\AppData\Local\Temp\claude\s\936399809076\scratchpad\lattice\copA.py", line 11, in run_A
+    t0 = rnd.randrange(2**52, 2**53 - I)
+  File "D:\Software\Dev\Python314\Lib\random.py", line 322, in randrange
+    raise ValueError(f"empty range in randrange({start}, {stop})")
+ValueError: empty range in randrange(4503599627370496, 4503599627370496)

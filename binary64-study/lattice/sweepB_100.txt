@@ -1,0 +1,32 @@
+﻿T=100 d=4 m=2 dim=22 logL=10 pred=11.7 n_good=16 first_l1-mlogC=[-20.8, -20.8, -20.8, -20.7] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.0s brute=[(273610340023782072, 422)] planted=(273610340023782072, 422) ok=True
+T=100 d=4 m=2 dim=22 logL=11 pred=11.7 n_good=16 first_l1-mlogC=[-19.0, -18.9, -18.7, -18.6] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.0s brute=[(3503074255122127410, 756)] planted=(3503074255122127410, 756) ok=True
+T=100 d=4 m=2 dim=22 logL=12 pred=11.7 n_good=16 first_l1-mlogC=[-16.7, -16.4, -16.6, -16.4] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.0s brute=[(6452401368179794041, 1168)] planted=(6452401368179794041, 1168) ok=True
+T=100 d=4 m=2 dim=22 logL=13 pred=11.7 n_good=13 first_l1-mlogC=[-14.6, -14.8, -14.6, -14.8] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.01s brute=[(3456443430747043981, 2133)] planted=(3456443430747043981, 2133) ok=True
+T=100 d=4 m=2 dim=22 logL=14 pred=11.7 n_good=13 first_l1-mlogC=[-12.5, -12.3, -12.3, -12.5] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.01s brute=None planted=(5368297654641656069, 2379) ok=True
+T=100 d=4 m=2 dim=22 logL=15 pred=11.7 n_good=13 first_l1-mlogC=[-10.2, -9.9, -10.2, -10.0] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.01s brute=None planted=(667337616293229157, 10355) ok=True
+T=100 d=4 m=2 dim=22 logL=16 pred=11.7 n_good=13 first_l1-mlogC=[-7.7, -7.8, -7.5, -7.6] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.01s brute=None planted=(4180856497841727578, 58557) ok=True
+T=100 d=4 m=2 dim=22 logL=17 pred=11.7 n_good=13 first_l1-mlogC=[-5.7, -5.6, -5.6, -5.7] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.01s brute=None planted=(6744562757361925207, 75923) ok=True
+T=100 d=4 m=2 dim=22 logL=18 pred=11.7 n_good=12 first_l1-mlogC=[-4.1, -3.9, -3.9, -3.8] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.01s brute=None planted=(4417926249706796133, 103777) ok=True
+T=100 d=4 m=2 dim=22 logL=19 pred=11.7 n_good=0 first_l1-mlogC=[-1.9, -1.8, -1.6, -1.9] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.01s brute=None planted=(2226308815651685679, 209188) ok=False
+T=100 d=4 m=2 dim=22 logL=20 pred=11.7 n_good=0 first_l1-mlogC=[0.6, 0.7, 0.8, 0.7] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.01s brute=None planted=(1872649055392925046, 686663) ok=False
+T=100 d=4 m=3 dim=50 logL=12 pred=13.8 n_good=40 first_l1-mlogC=[-28.9, -28.8, -28.7, -28.8] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.11s brute=[(6452401368179794041, 1168)] planted=(6452401368179794041, 1168) ok=True
+T=100 d=4 m=3 dim=50 logL=13 pred=13.8 n_good=35 first_l1-mlogC=[-26.3, -26.2, -26.0, -26.0] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.11s brute=[(3456443430747043981, 2133)] planted=(3456443430747043981, 2133) ok=True
+T=100 d=4 m=3 dim=50 logL=14 pred=13.8 n_good=35 first_l1-mlogC=[-23.1, -22.9, -22.7, -22.6] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.11s brute=None planted=(5368297654641656069, 2379) ok=True
+T=100 d=4 m=3 dim=50 logL=15 pred=13.8 n_good=35 first_l1-mlogC=[-19.4, -19.4, -19.4, -19.5] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.12s brute=None planted=(667337616293229157, 10355) ok=True
+T=100 d=4 m=3 dim=50 logL=16 pred=13.8 n_good=33 first_l1-mlogC=[-16.9, -16.7, -16.6, -16.5] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.15s brute=None planted=(4180856497841727578, 58557) ok=True
+T=100 d=4 m=3 dim=50 logL=17 pred=13.8 n_good=32 first_l1-mlogC=[-14.1, -13.9, -13.8, -14.0] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.12s brute=None planted=(6744562757361925207, 75923) ok=True
+T=100 d=4 m=3 dim=50 logL=18 pred=13.8 n_good=32 first_l1-mlogC=[-11.3, -11.4, -11.1, -11.2] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.1s brute=None planted=(4417926249706796133, 103777) ok=True
+T=100 d=4 m=3 dim=50 logL=19 pred=13.8 n_good=28 first_l1-mlogC=[-8.3, -8.2, -8.1, -8.1] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.12s brute=None planted=(2226308815651685679, 209188) ok=True
+T=100 d=4 m=3 dim=50 logL=20 pred=13.8 n_good=26 first_l1-mlogC=[-4.6, -4.5, -4.4, -4.4] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.13s brute=None planted=(1872649055392925046, 686663) ok=True
+T=100 d=4 m=3 dim=50 logL=21 pred=13.8 n_good=0 first_l1-mlogC=[-0.6, -0.5, -0.6, -0.3] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=0.11s brute=None planted=(5188276060563659575, 2009493) ok=False
+T=100 d=4 m=3 dim=50 logL=22 pred=13.8 n_good=0 first_l1-mlogC=[0.0, 2.7, 2.7, 2.8] vanish=[1, 2, 3, 5, 6, 7] lll=0.12s brute=None planted=(8248156242928091705, 1545631) ok=False
+T=100 d=4 m=4 dim=95 logL=14 pred=15.1 n_good=74 first_l1-mlogC=[-33.4, -33.4, -33.5, -33.5] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=1.96s brute=None planted=(5368297654641656069, 2379) ok=True
+T=100 d=4 m=4 dim=95 logL=15 pred=15.1 n_good=72 first_l1-mlogC=[-30.0, -29.8, -29.7, -29.8] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=1.98s brute=None planted=(667337616293229157, 10355) ok=True
+T=100 d=4 m=4 dim=95 logL=16 pred=15.1 n_good=71 first_l1-mlogC=[-26.2, -26.1, -26.1, -26.1] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=2.12s brute=None planted=(4180856497841727578, 58557) ok=True
+T=100 d=4 m=4 dim=95 logL=17 pred=15.1 n_good=65 first_l1-mlogC=[-22.7, -22.7, -22.7, -22.5] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=2.07s brute=None planted=(6744562757361925207, 75923) ok=True
+T=100 d=4 m=4 dim=95 logL=18 pred=15.1 n_good=62 first_l1-mlogC=[-18.8, -18.6, -18.6, -18.6] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=2.13s brute=None planted=(4417926249706796133, 103777) ok=True
+T=100 d=4 m=4 dim=95 logL=19 pred=15.1 n_good=55 first_l1-mlogC=[-14.7, -14.5, -14.6, -14.4] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=1.63s brute=None planted=(2226308815651685679, 209188) ok=True
+T=100 d=4 m=4 dim=95 logL=20 pred=15.1 n_good=54 first_l1-mlogC=[-9.4, -9.3, -9.3, -9.2] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=1.44s brute=None planted=(1872649055392925046, 686663) ok=True
+T=100 d=4 m=4 dim=95 logL=21 pred=15.1 n_good=46 first_l1-mlogC=[-4.4, -4.2, -4.2, -4.0] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=1.55s brute=None planted=(5188276060563659575, 2009493) ok=True
+T=100 d=4 m=4 dim=95 logL=22 pred=15.1 n_good=0 first_l1-mlogC=[-0.2, -0.1, -0.0, 0.0] vanish=[0, 1, 2, 3, 4, 5, 6, 7] lll=1.34s brute=None planted=(8248156242928091705, 1545631) ok=False
+T=100 d=4 m=4 dim=95 logL=23 pred=15.1 n_good=0 first_l1-mlogC=[0.0, 4.0, 4.1, 4.1] vanish=[1, 2, 3, 4, 5, 6, 7] lll=1.43s brute=None planted=(315007719484658648, 5146308) ok=False

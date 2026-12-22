@@ -1,0 +1,70 @@
+===== T=100  log eps=-153  log N=63
+A d_i=1 thin(hull)     asym log2 I <=  27.0 | m=2: 23.1(dim 10) m=3: 23.4(dim 20) m=4: 23.4(dim 35) m=6: 23.3(dim 84)
+A d_i=1 square         asym log2 I <=  39.0 | m=2: 17.5(dim 14) m=3: 21.6(dim 30) m=4: 24.1(dim 55) m=6: 26.8(dim 140)
+A d_i=1 trap sig=0.6   asym log2 I <=  41.4 | m=2: 18.8(dim 11) m=3: 22.5(dim 23) m=4: 24.3(dim 42) m=6: 26.5(dim 108)
+A d_i=2 thin(hull)     asym log2 I <=  13.4 | m=2: -inf(dim 14) m=3: -inf(dim 30) m=4: -inf(dim 55) m=6:  1.6(dim 140)
+A d_i=2 square         asym log2 I <=  19.5 | m=2:  0.8(dim 22) m=3:  5.0(dim 50) m=4:  7.4(dim 95) m=6:  9.8(dim 252)
+A d_i=2 trap sig=1.2   asym log2 I <=  20.7 | m=2: -inf(dim 18) m=3:  2.8(dim 40) m=4:  5.7(dim 75) m=6:  8.5(dim 199)
+A d_i=3 thin(hull)     asym log2 I <=   8.9 | m=2: -inf(dim 18) m=3: -inf(dim 40) m=4: -inf(dim 75) m=6: -inf(dim 196)
+A d_i=3 square         asym log2 I <=  13.0 | m=2: -inf(dim 30) m=3:  1.6(dim 70) m=4:  3.5(dim 135) m=6:  5.3(dim 364)
+A d_i=3 trap sig=1.8   asym log2 I <=  13.8 | m=2: -inf(dim 23) m=3: -inf(dim 54) m=4:  0.9(dim 105) m=6:  3.8(dim 286)
+B d_j=2 tri(hull)  asym log2 L <=  45.0  m=4:  35.5   approx-limit   2.0
+B d_j=2 quad       asym log2 L <=  29.6  m=4:  17.6   approx-limit   2.0
+B d_j=3 tri(hull)  asym log2 L <=  30.0  m=4:  21.4   approx-limit  14.8
+B d_j=3 quad       asym log2 L <=  19.7  m=4:   9.9   approx-limit  14.8
+B d_j=4 tri(hull)  asym log2 L <=  22.5  m=4:  15.1   approx-limit  22.4
+B d_j=4 quad       asym log2 L <=  14.8  m=4:   6.6   approx-limit  22.4
+B d_j=5 tri(hull)  asym log2 L <=  18.0  m=4:  11.5   approx-limit  27.5
+B d_j=5 quad       asym log2 L <=  11.8  m=4:   4.8   approx-limit  27.5
+B d_j=6 tri(hull)  asym log2 L <=  15.0  m=4:   9.3   approx-limit  31.1
+B d_j=6 quad       asym log2 L <=   9.9  m=4:   3.7   approx-limit  31.1
+C d_i=2 d_j=3:
+   log I=  0: best log L <=   22.0 (shape (1.5, 0))  approx-limit 14.8
+   log I=  5: best log L <=   15.6 (shape (1.5, 0))  approx-limit 14.8
+   log I= 10: best log L <=    9.9 (shape (1.0, 0))  approx-limit 14.8
+   log I= 15: best log L <=    5.2 (shape (0.5, 0.5))  approx-limit 14.8
+C d_i=2 d_j=4:
+   log I=  0: best log L <=   16.5 (shape (1.5, 0))  approx-limit 22.4
+   log I=  5: best log L <=   11.8 (shape (1.5, 0))  approx-limit 22.4
+   log I= 10: best log L <=    7.5 (shape (1.0, 0))  approx-limit 22.4
+   log I= 15: best log L <=    3.9 (shape (0.5, 0.5))  approx-limit 22.4
+C d_i=1 d_j=3:
+   log I=  0: best log L <=   21.9 (shape (1.5, 0))  approx-limit 14.8
+   log I=  5: best log L <=   18.8 (shape (1.5, 0))  approx-limit 14.8
+   log I= 10: best log L <=   15.7 (shape (1.5, 0))  approx-limit 14.8
+   log I= 15: best log L <=   12.5 (shape (1.5, 0))  approx-limit 14.8
+===== T=70  log eps=-123  log N=63
+A d_i=1 thin(hull)     asym log2 I <=  -inf | m=2: -inf(dim 10) m=3: -inf(dim 20) m=4: -inf(dim 35) m=6: -inf(dim 84)
+A d_i=1 square         asym log2 I <=  19.0 | m=2:  1.2(dim 14) m=3:  4.4(dim 30) m=4:  6.5(dim 55) m=6:  8.6(dim 140)
+A d_i=1 trap sig=1.1   asym log2 I <=  19.1 | m=2:  1.2(dim 14) m=3:  4.4(dim 30) m=4:  6.5(dim 55) m=6:  8.6(dim 140)
+A d_i=2 thin(hull)     asym log2 I <=  -inf | m=2: -inf(dim 14) m=3: -inf(dim 30) m=4: -inf(dim 55) m=6: -inf(dim 140)
+A d_i=2 square         asym log2 I <=   9.5 | m=2: -inf(dim 22) m=3: -inf(dim 50) m=4: -inf(dim 95) m=6:  1.2(dim 252)
+A d_i=2 trap sig=2.2   asym log2 I <=   9.5 | m=2: -inf(dim 22) m=3: -inf(dim 50) m=4: -inf(dim 95) m=6:  1.2(dim 255)
+A d_i=3 thin(hull)     asym log2 I <=  -inf | m=2: -inf(dim 18) m=3: -inf(dim 40) m=4: -inf(dim 75) m=6: -inf(dim 196)
+A d_i=3 square         asym log2 I <=   6.3 | m=2: -inf(dim 30) m=3: -inf(dim 70) m=4: -inf(dim 135) m=6: -inf(dim 364)
+A d_i=3 trap sig=3.3   asym log2 I <=   6.4 | m=2: -inf(dim 30) m=3: -inf(dim 70) m=4: -inf(dim 136) m=6: -inf(dim 370)
+B d_j=2 tri(hull)  asym log2 L <=  30.0  m=4:  23.0   approx-limit  12.0
+B d_j=2 quad       asym log2 L <=  16.7  m=4:   7.0   approx-limit  12.0
+B d_j=3 tri(hull)  asym log2 L <=  20.0  m=4:  13.7   approx-limit  22.2
+B d_j=3 quad       asym log2 L <=  11.2  m=4:   3.2   approx-limit  22.2
+B d_j=4 tri(hull)  asym log2 L <=  15.0  m=4:   9.6   approx-limit  28.4
+B d_j=4 quad       asym log2 L <=   8.4  m=4:   1.8   approx-limit  28.4
+B d_j=5 tri(hull)  asym log2 L <=  12.0  m=4:   7.3   approx-limit  32.5
+B d_j=5 quad       asym log2 L <=   6.7  m=4:   1.0   approx-limit  32.5
+B d_j=6 tri(hull)  asym log2 L <=  10.0  m=4:   5.8   approx-limit  35.4
+B d_j=6 quad       asym log2 L <=   5.6  m=4:   0.6   approx-limit  35.4
+C d_i=2 d_j=3:
+   log I=  0: best log L <=   12.5 (shape (1.5, 0.5))  approx-limit 22.2
+   log I=  5: best log L <=    5.7 (shape (1.5, 0))  approx-limit 22.2
+   log I= 10: best log L <=    0.6 (shape (0.5, 1.0))  approx-limit 22.2
+   log I= 15: best log L <=   -inf (shape None)  approx-limit 22.2
+C d_i=2 d_j=4:
+   log I=  0: best log L <=    9.4 (shape (1.5, 0.5))  approx-limit 28.4
+   log I=  5: best log L <=    4.3 (shape (1.5, 0))  approx-limit 28.4
+   log I= 10: best log L <=    0.5 (shape (0.5, 1.0))  approx-limit 28.4
+   log I= 15: best log L <=   -inf (shape None)  approx-limit 28.4
+C d_i=1 d_j=3:
+   log I=  0: best log L <=   12.5 (shape (1.5, 0.5))  approx-limit 22.2
+   log I=  5: best log L <=    8.9 (shape (1.5, 0.5))  approx-limit 22.2
+   log I= 10: best log L <=    5.7 (shape (1.5, 0))  approx-limit 22.2
+   log I= 15: best log L <=    2.8 (shape (1.0, 0.5))  approx-limit 22.2
