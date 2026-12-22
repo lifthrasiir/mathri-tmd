@@ -1,6 +1,6 @@
 # binary64-study
 
-A feasibility study of hard-to-round searches for the binary64 C23 functions `compoundn(x, n) = (1+x)^n` and `rootn(x, n) = x^(1/n)`, with `n` any 64-bit integer. It was done on 2026-12-23 by six agents, one per angle, and this file summarizes their reports. Nothing here is a production search.
+A feasibility study of hard-to-round searches for the binary64 C23 functions `compoundn(x, n) = (1+x)^n` and `rootn(x, n) = x^(1/n)`, with `n` any 64-bit integer. It was done on 2026-12-23 by six agents, one per angle, and this file summarizes their reports. A section on `pown` (`x^n`, same `n`), which mirrors `rootn`, was added later. Nothing here is a production search.
 
 Status: with the best method known, a complete search costs about 2^103 elementary steps for `compoundn` and 2^69 for `rootn`. The study found no way below that. Some regions cost far less and can be searched. The rest needs a correctly rounded implementation that may report failure. See [Recommendation](#recommendation).
 
@@ -94,6 +94,19 @@ The tables give the best known method for each region and its cost. Which region
   - Per octave of `|n|`, the cost rises from 2^52.8 to 2^63.4 at `|n| ≈ 2^25`, then falls to 2^54.4.
   - The per-`n` and per-`M` lattices cross at `|n| ≈ 2^26`, with only about 2 pairs per operation, so nothing found beats about one walk step per pair.
 
+## pown
+
+`pown(x, n) = x^n` is the mirror of `rootn`'s output side: 53-bit inputs raised to `n`, against 54-bit boundaries ([pown](pown/report.md)).
+- **Size.** It has 2^69.5 pairs. The heuristic worst case is `m ≈ 70.5`, or a relative distance of about 2^-124.
+- **Cost by `|n|`**, in lattice operations:
+  - `|n|` < 2^11: 2^53.4, by a per-`n` search over `x`;
+  - [2^11, 2^44): 2^61.2, about one walk step per pair;
+  - [2^44, 2^53): 2^52.4, by a per-`x` 3D lattice;
+  - `|n|` ≥ 2^53: 2^46.4, by the same lattice, a few XTX-days.
+- **What this means for `mathri_pown_cr`.**
+  - It fails for `|n| > 2^53` only because no search covers those pairs. That region is the cheapest to search.
+  - Its "never fails" for `|n| ≤ 2^53` rests on `pow_tmd`, which holds there only heuristically. The middle band of that region is the same core as `rootn`'s.
+
 ## Recommendation
 
 Use the shape mathri already uses for `pown_cr` (`PownSpec64CR`, `Mathri/Pow/Spec.lean`): a run that does not fail is correctly rounded, with no axiom, and "never fails" is proved only where something backs it.
@@ -136,6 +149,8 @@ Each subdirectory holds an agent's report and its scripts. Run the scripts with 
   - `count.py`: counts per `|n|`-octave.
   - `toy.py`: the exact brute force at reduced scale.
 - [`avoid/`](avoid/report.md): what the correctly rounded implementation needs, with the exact paths and the collapse near 1.
+- [`pown/`](pown/report.md): the same cost model for `pown`, added after the study.
+  - `pown_count.py` is `rootn/count.py` adapted to `pown`; its output is in `out.txt`.
 
 The reports differ in places, because they were written in parallel.
 - **The budget.** The reports were written against an assumed budget of 10 CPU-years. The first brief gave it as 2^70 cycles, which was then corrected to 2^58 steps. Where a report says "over budget", "feasible" or "infeasible", it is comparing with 2^58. This summary gives the costs instead.
