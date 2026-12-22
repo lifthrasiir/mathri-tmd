@@ -274,22 +274,40 @@ def cmd_release(args):
             os.remove(path(i, 'claim'))
 
 
+def hexf(xb):
+    """binary32 bits as a short hex float, e.g. -0x1.555556p-75 (subnormals as 0x0.xxxxxxp-126)."""
+    sg = '-' if xb >> 31 else ''
+    e, m = (xb >> 23) & 255, xb & 0x7fffff
+    if e == 0:
+        return f'{sg}0x0.{m << 1:06x}p-126'.replace('.000000', '')
+    frac = f'{m << 1:06x}'.rstrip('0')
+    return f'{sg}0x1{"." + frac if frac else ""}p{e - 127:+d}'
+
+
 def cmd_wc(args):
-    rows = []
-    for c in load_plan():
-        if os.path.exists(path(c[0], 's2.gz')):
-            with gzip.open(path(c[0], 's2.gz'), 'rt') as f:
-                for l in f:
+    missing = [c[0] for c in load_plan() if not is_done(c[0])]
+    if missing:
+        sys.exit(f'{len(missing)} chunks not done, e.g. {missing[:3]}')
+    fx = lambda xb: struct.unpack('<f', struct.pack('<I', xb))[0]
+    # chunks cover disjoint x ranges: in the order of their x values, each sorted by (x, n) on its own
+    chunks = sorted(load_plan(), key=lambda c: fx((c[2] << 31) | ((c[3] + 127) << 23) | (c[4] & 0x7fffff)))
+    total = 0
+    with open(args.out, 'w', newline='\n') as f:
+        f.write(f'# compoundnf(x, n) = (1+x)^n for binary32 x and 64-bit n: every (x, n) whose result has at least\n'
+                f'# {args.T:g} identical bits after the round bit (m >= {args.T:g}), for all rounding modes (distances to\n'
+                f'# both representable numbers and midpoints). Exact cases are excluded; tools/exact.py lists them.\n'
+                f'# Format: x n  # m\n')
+        for c in chunks:
+            rows = []
+            with gzip.open(path(c[0], 's2.gz'), 'rt') as g:
+                for l in g:
                     xb, n, m = l.split()
                     if float(m) >= args.T:
-                        rows.append((struct.unpack('<f', struct.pack('<I', int(xb, 16)))[0], int(n), float(m)))
-    rows.sort()
-    with open(args.out, 'w', newline='\n') as f:
-        f.write(f'# compoundnf(x, n) = (1+x)^n, binary32 x, 64-bit n: every (x, n) with m >= {args.T} identical '
-                f'bits after the round bit, exact cases excluded (see tools/exact.py)\n')
-        for x, n, m in rows:
-            f.write(f'{x.hex()} {n} # {m:.2f}\n')
-    print(f'{len(rows)} cases with m >= {args.T}; max m {max((r[2] for r in rows), default=0):.2f}')
+                        rows.append((fx(int(xb, 16)), int(n), int(xb, 16), m))
+            rows.sort()
+            f.writelines(f'{hexf(xb)} {n} # {m}\n' for _, n, xb, m in rows)
+            total += len(rows)
+    print(f'{total} cases with m >= {args.T}')
 
 
 def main():

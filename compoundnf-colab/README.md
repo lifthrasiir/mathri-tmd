@@ -2,7 +2,7 @@
 
 Search for hard-to-round cases of `compoundnf(x, n) = (1+x)^n`, with `x` binary32 and `n` any 64-bit integer. It is meant to produce a CORE-MATH-style worst-case (`.wc`) list. It runs on Colab GPUs.
 
-Status: M3 done (GPU walk and sweep kernels, checked against the CPU reference). Production runs and the `.wc` output (M4) are next.
+Status: the search is done. Every `(x, n)` with `m >= 68` is in `compoundnf.wc.xz` (66,764,862 cases), published as a GitHub release. See [Results](#results).
 
 ## Usage
 
@@ -16,6 +16,8 @@ build/cnwalk binade SIGN EXPO T0 T1 mout B OUT   # walk every n of x = ±t*2^(EX
 ../.venv/Scripts/python tools/ltab.py -o data/ltab.bin   # ln(J0/2^24) table for the sweep (2 MB)
 build/cnsweep binade SIGN EXPO T0 T1 mout data/ltab.bin OUT   # sweep every boundary of x = ±t*2^(EXPO-23), EXPO <= -17
 ../.venv/Scripts/python tools/cnsweep.py check [--n 30] [--seed S]   # GPU sweep against the reference
+../.venv/Scripts/python tools/run.py plan|status|local|wc ...          # production: chunks, workers, the .wc
+../.venv/Scripts/python tools/colab_runner.py [--slots 1] [--attempts 60] [--adopt NAME:GPU]   # Colab GPU worker
 ```
 
 The walk (`src/walk.cu`) keeps `r = Z·2^(q−127)`, with `Z` a normalized 128-bit integer.
@@ -71,6 +73,42 @@ Findings for the GPU kernels:
 - **Subnormal windows.** A subnormal boundary `(J, q = −126 − s)` has the spacing of `J >> s`, so its window is 2^s times wider. The sweep therefore widens the lookup by the trailing zeros of `J`.
 - **Second-order term.** The window needs a factor `1 + 2^(1−mout)` for the second-order term of `exp`. This matters only at small `mout`.
 - **Sweep error.** With the degree-5 table, pieces of 256 and `K = 160`, the error is at most 2^-17.9 of the window at `mout ≤ 65`. The ratio grows like 2^mout, so at `mout = 66` the margin is about 2^-8.
+
+## Results
+
+The production run (2026-12-20 to 2026-12-22) covered the whole domain in 1,782 chunks at `mout = 66`.
+- **Who did it.** An RX 7900 XTX ran 1,329 chunks, taking the plan from its end (small `|x|`). Colab GPUs ran 451 chunks from its front: 444 on an L4 and 7 on a T4.
+- **Elapsed time.** About 43 hours.
+- **Colab cost.** About 114 compute units.
+- **Stage 1.** 395M candidates in all.
+- **Stage 2.** Each chunk's candidates were checked exactly with python-flint right away. Only the cases with `m >= 68` were kept.
+- **Exact cases.** The search found 118,067, which is exactly the count in `tools/exact.py`'s list. This is an independent check of both.
+- **Distribution.** The counts halve with each bit, as expected: 33.3M cases at `m` in [68, 69), 16.7M at [69, 70), ..., 23 at [88, 89).
+
+The worst cases:
+
+| x | n | m |
+|---|---|---|
+| 0x1p+127 | −1 | 104.00 |
+| 0x1p+k, k = 117..126 | −1 | k − 23 |
+| −0x1.555556p−75 | 1688849860263938 | 98.10 |
+| 0x1.c2b1bp−85 | −7203616706384205001 | 95.28 |
+| 0x1.c263a6p−80 | −6450810755475242423 | 94.90 |
+| 0x1.555554p−72 | 422212465065986 | 94.10 |
+| −0x1.90fabap−84 | −5888538600105656943 | 93.52 |
+| −0x1.268f38p−70 | 2967132996983177673 | 93.30 |
+| 0x1.e19638p−68 | −1998947390084585598 | 93.18 |
+| 0x1.556eecp−84 | 1728875873935242705 | 93.00 |
+| −0x1.23cc32p−57 | 8088800427999897578 | 92.48 |
+| 0x1.d01b6p−69 | 4057965670300890174 | 92.26 |
+
+The `x = 2^k, n = −1` family comes from `1/(1+2^k)` lying just below `2^−k`. Outside it, the worst case is `m = 98.10`, so a correctly rounded `compoundnf` needs about 24 + 1 + 99 ≈ 124 bits of relative accuracy in its last path.
+
+Notes on the run.
+- **Where the cases are.** The cases with `m >= 68` are almost all at `|x| < 2^-36`, where much of the `n` range does not saturate. Above that, the expected count per binade falls below one.
+- **L4 vs T4.** The L4 was much slower than estimated on the sweep: 0.28 of the XTX. A T4 turned out to be as fast, at half the cost per hour.
+- **Colab lifetime.** A Colab GPU VM lasts about 24 hours. The runner then allocates a new one, an L4 if it can.
+- **Rounding modes.** The file covers all rounding modes, but it does not say which boundary (representable number or midpoint) each case is near.
 
 ## Domain and exclusions
 

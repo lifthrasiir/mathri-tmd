@@ -4,3 +4,4 @@ out/
 __pycache__/
 compoundnf-colab/data/exact.txt
 compoundnf-colab/data/ltab.bin
+compoundnf-colab/release/

@@ -1,6 +1,6 @@
 """Run plan chunks on Colab GPU VMs (tools/run.py batch / run-list), fetching results every few minutes.
 
-    colab_runner.py [--slots 3] [--floor 10] [--probe-every 30] [--adopt NAME:GPU]...
+    colab_runner.py [--slots 3] [--floor 10] [--probe-every 30] [--attempts 60] [--adopt NAME:GPU]...
 
 Each slot holds one VM and feeds it batches of about an hour, claimed from the front of the plan (the local XTX
 takes them from the end). The VM keeps a tarball of its finished chunks, fetched at every check, so stopping a VM
@@ -233,10 +233,28 @@ class Runner:
         last_probe = 0
         extra_refused = False
         awaiting = False  # a T4 retires to free a session for an L4 attempt
+        fails = 0
         while not stopping.is_set() and not self.exhausted:
             if self.low_balance():
                 log('balance below the floor; waiting for the slots to finish')
                 break
+            if not self.slots:  # no VM at all: an L4, else a T4, every minute, up to --attempts times in a row
+                slot, out = self.new_vm('L4')
+                if not slot:
+                    slot, out = self.new_vm('T4')
+                if slot:
+                    fails = 0
+                    last_probe = time.time()
+                    self.start(self.index(), slot)
+                else:
+                    fails += 1
+                    log(f'allocation attempt {fails}/{self.args.attempts} failed:',
+                        out.splitlines()[-1][:120] if out else '')
+                    if fails >= self.args.attempts:
+                        log('giving up')
+                        break
+                time.sleep(60)
+                continue
             free = n - len(self.slots) > 0
             nl4 = sum(s.gpu == 'L4' for s in self.slots.values())
             if awaiting:
@@ -280,6 +298,7 @@ def main():
     ap.add_argument('--slots', type=int, default=3)
     ap.add_argument('--floor', type=float, default=10)
     ap.add_argument('--probe-every', type=float, default=30)
+    ap.add_argument('--attempts', type=int, default=60, help='allocation attempts in a row while no VM runs')
     ap.add_argument('--adopt', action='append', default=[], help='use a running VM of colabjob.py, e.g. cn-l4-1:L4')
     args = ap.parse_args()
     r = Runner(args)
