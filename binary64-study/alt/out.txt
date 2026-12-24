@@ -1,0 +1,154 @@
+### analytic.py
+Exactness cutoffs (non-power-of-two odd base >= 3):
+  rootn (odd X < 2^53):           n <= 33 (3^34 = 2^53.89 > 2^53)
+  pown / compoundn (odd J < 2^54): n <= 34 (3^35 = 2^55.47 > 2^54)
+
+Toy brute force P=10 (g=2^-12, y_lim=2^-6.50):
+  Case 1: count=884, min_sep=2^-12.41 (bound g/2 = 2^-13)
+  Case 2: count=242, min_sep=2^-24.00 (bound 2^-27)
+
+Binary64 analytic d=1 Taylor bounds (all |n| in [2, 2^63], no search):
+  rootn:     |x - 1| <= 2^-27.3  =>  |M^n - x| >= 2^-109
+  pown:      |n*(x-1)| <= 2^-27.3  =>  |x^n - B| >= 2^-111
+  compoundn: e >= -55, |n*x| <= 2^(min(-54, e-52)/2 - 0.3)  =>  |(1+x)^n - B| >= 2^-111
+    e=  0: |y| <= 2^-27.3  (Case 1 >= 2^-55, Case 2 >= 2^-111)
+    e= -2: |y| <= 2^-27.3  (Case 1 >= 2^-55, Case 2 >= 2^-111)
+    e=-10: |y| <= 2^-31.3  (Case 1 >= 2^-63, Case 2 >= 2^-111)
+    e=-20: |y| <= 2^-36.3  (Case 1 >= 2^-73, Case 2 >= 2^-111)
+    e=-30: |y| <= 2^-41.3  (Case 1 >= 2^-83, Case 2 >= 2^-111)
+    e=-40: |y| <= 2^-46.3  (Case 1 >= 2^-93, Case 2 >= 2^-111)
+    e=-50: |y| <= 2^-51.3  (Case 1 >= 2^-103, Case 2 >= 2^-111)
+    e=-54: |y| <= 2^-53.3  (Case 1 >= 2^-107, Case 2 >= 2^-111)
+  Trailing-zero / large-x bonus (z in 2^-a Z with a <= 54/d):
+    d=1: a <= 54  =>  |y| <= 2^-27.0
+    d=2: a <= 27  =>  |y| <= 2^-17.5
+    d=3: a <= 18  =>  |y| <= 2^-12.6
+    d=4: a <= 13  =>  |y| <= 2^ -9.6
+    d=5: a <= 10  =>  |y| <= 2^ -7.6
+
+### ncollapse_2d.py
+=== (e, y)-stratified Newton N-collapse (T_search = 100) ===
+ e-band       y[-60,-41] y[-40,-21] y[-20,-11]  y[-10,-5]   y[-4,-1]     y[0,4]    y[5,10]      total
+ [ -117, -101]       47.5       51.1          -          -          -          -          -      51.2
+ [ -100,  -91]       48.8       71.2          -          -          -          -          -      71.2
+ [  -90,  -81]       48.8       79.2       77.7          -          -          -          -      79.7
+ [  -80,  -71]       48.6       75.1       93.4       97.1          -          -          -      97.2
+ [  -70,  -61]       44.0       74.8       94.8      106.5      113.4      117.1          -     117.2
+ [  -60,  -54]       34.7       74.3       94.3      106.3      114.3      124.0      130.9     130.9
+ [  -53,  -41]       35.2       75.2       95.2      107.2      115.2      125.2      134.2     134.2
+ [  -40,  -31]          -       74.8       94.8      106.8      114.8      124.8      133.8     133.8
+ [  -30,  -21]          -       74.8       94.8      106.8      114.8      124.8      133.8     133.8
+ [  -20,  -11]          -          -       94.8      106.8      114.8      124.8      133.8     133.8
+ [  -10,   -1]          -          -          -      106.0      114.7      124.8      133.8     133.8
+ Cumulative from bottom (all y, e <= E):
+   e <= -104: 2^45.5
+   e <= -100: 2^53.2
+   e <=  -98: 2^57.2
+   e <=  -96: 2^61.2
+   e <=  -94: 2^65.2
+   e <=  -93: 2^67.2
+   e <=  -92: 2^69.2
+   e <=  -91: 2^71.2
+   e <=  -90: 2^73.2
+   e <=  -85: 2^78.6
+ Greedy under 2^58.1 budget: 2^121.23 / 2^123.0 pairs (29.4%) in 2^58.1 steps
+
+=== (e, y)-stratified Newton N-collapse (T_search = 180) ===
+ e-band       y[-60,-41] y[-40,-21] y[-20,-11]  y[-10,-5]   y[-4,-1]     y[0,4]    y[5,10]      total
+ [ -117, -101]       40.4       40.9          -          -          -          -          -      41.7
+ [ -100,  -91]       39.0       57.2          -          -          -          -          -      57.2
+ [  -90,  -81]       36.0       73.4       77.1          -          -          -          -      77.2
+ [  -80,  -71]       34.9       74.8       93.4       97.1          -          -          -      97.2
+ [  -70,  -61]       34.8       74.8       94.8      106.5      113.4      117.1          -     117.2
+ [  -60,  -54]       34.3       74.3       94.3      106.3      114.3      124.0      130.9     130.9
+ [  -53,  -41]       35.2       75.2       95.2      107.2      115.2      125.2      134.2     134.2
+ [  -40,  -31]          -       74.8       94.8      106.8      114.8      124.8      133.8     133.8
+ [  -30,  -21]          -       74.8       94.8      106.8      114.8      124.8      133.8     133.8
+ [  -20,  -11]          -          -       94.8      106.8      114.8      124.8      133.8     133.8
+ [  -10,   -1]          -          -          -      106.0      114.7      124.8      133.8     133.8
+ Cumulative from bottom (all y, e <= E):
+   e <= -104: 2^39.6
+   e <= -100: 2^42.4
+   e <=  -98: 2^44.2
+   e <=  -96: 2^47.4
+   e <=  -94: 2^51.2
+   e <=  -93: 2^53.2
+   e <=  -92: 2^55.2
+   e <=  -91: 2^57.2
+   e <=  -90: 2^59.2
+   e <=  -85: 2^69.2
+ Greedy under 2^58.1 budget: 2^121.68 / 2^123.0 pairs (40.1%) in 2^58.1 steps
+
+
+### slz_model.py
+=== 1. Per-n univariate SLZ at n ~ 2^26 (h = 2^-27.5, X = 2^52.5; box width = 2*N) ===
+  delta_X = 2^-50 (T_x = 103):
+    d=1 m=1 dim= 3: log2 N =  0.29 (ideal  1.17, eps 47.37, curv  0.29)
+    d=2 m=1 dim= 4: log2 N =  4.69 (ideal  5.43, eps 15.18, curv  4.69)
+    d=3 m=1 dim= 5: log2 N =  5.56 (ideal  6.21, eps  7.25, curv  5.56)
+    d=3 m=2 dim=12: log2 N =  6.80 (ideal  7.30, eps 10.16, curv  6.80)
+    d=4 m=2 dim=15: log2 N =  6.83 (ideal  7.61, eps  6.83, curv  7.50)
+    d=4 m=3 dim=28: log2 N =  8.15 (ideal  8.64, eps  8.15, curv  8.26)
+    d=5 m=3 dim=34: log2 N =  6.21 (ideal  6.84, eps  6.21, curv  8.82)
+    d=6 m=3 dim=40: log2 N =  4.99 (ideal  5.56, eps  4.99, curv  9.20)
+    d=8 m=3 dim=52: log2 N =  3.55 (ideal  4.03, eps  3.55, curv  9.69)
+  delta_X = 2^-195 (T_x = 248):
+    d=1 m=1 dim= 3: log2 N =  0.29 (ideal  1.17, eps 192.37, curv  0.29)
+    d=2 m=1 dim= 4: log2 N =  4.69 (ideal  5.43, eps 63.51, curv  4.69)
+    d=3 m=1 dim= 5: log2 N =  5.56 (ideal  6.21, eps 31.41, curv  5.56)
+    d=3 m=2 dim=12: log2 N =  6.80 (ideal  7.30, eps 42.38, curv  6.80)
+    d=4 m=2 dim=15: log2 N =  7.50 (ideal  7.94, eps 28.90, curv  7.50)
+    d=4 m=3 dim=28: log2 N =  8.26 (ideal  8.64, eps 33.87, curv  8.26)
+    d=5 m=3 dim=34: log2 N =  8.82 (ideal  9.17, eps 26.06, curv  8.82)
+    d=6 m=3 dim=40: log2 N =  9.20 (ideal  9.52, eps 21.10, curv  9.20)
+    d=8 m=3 dim=52: log2 N =  9.69 (ideal  9.97, eps 15.22, curv  9.69)
+
+=== 2. Octave-by-octave amortization (log2 half-width N, dim <= 80) for rootn ===
+  k | d=1 lin | SLZ(T=103) | SLZ(T=248) best(d,m,dim) | per-M 3D-lin A
+ 10 |  11.50  |   14.55    |   17.13  (7, 4, 75)   |     0.00
+ 14 |   8.83  |   13.08    |   15.31  (7, 4, 75)   |     0.00
+ 18 |   6.17  |   11.73    |   13.50  (7, 4, 75)   |     0.00
+ 20 |   4.83  |   10.68    |   12.59  (7, 4, 75)   |     0.00
+ 22 |   3.50  |    9.63    |   11.68  (7, 4, 75)   |     0.00
+ 24 |   2.17  |    9.42    |   10.77  (7, 4, 75)   |     0.00
+ 26 |   0.83  |    8.65    |    9.87  (7, 4, 75)   |     0.87
+ 28 |   0.00  |    7.64    |    8.97  (10, 3, 64)  |     2.20
+ 30 |   0.00  |    6.89    |    8.15  (10, 3, 64)  |     3.53
+ 32 |   0.00  |    6.23    |    7.33  (10, 3, 64)  |     4.87
+ 34 |   0.00  |    5.59    |    6.51  (10, 3, 64)  |     6.20
+ 36 |   0.00  |    4.91    |    5.70  (10, 3, 64)  |     7.53
+ 40 |   0.00  |    3.55    |    4.06  (10, 3, 64)  |    10.20
+ 44 |   0.00  |    2.42    |    2.42  (10, 3, 64)  |    12.87
+
+=== 3. Finite-m HG check: per-M Case B (T_x = 248) vs 3D linear lattice ===
+  k=36: 3D-lin A=2^ 7.53 | Case B (2,2,dim=14): A=2^ 4.41 | (4,2,dim=22): A=2^ 2.16
+  k=40: 3D-lin A=2^10.20 | Case B (2,2,dim=14): A=2^ 7.71 | (4,2,dim=22): A=2^ 5.83
+  k=44: 3D-lin A=2^12.87 | Case B (2,2,dim=14): A=2^11.00 | (4,2,dim=22): A=2^ 9.49
+  k=47: 3D-lin A=2^14.87 | Case B (2,2,dim=14): A=2^13.47 | (4,2,dim=22): A=2^12.24
+  k=50: 3D-lin A=2^16.87 | Case B (2,2,dim=14): A=2^15.94 | (4,2,dim=22): A=2^14.99
+  k=53: 3D-lin A=2^18.87 | Case B (2,2,dim=14): A=2^18.41 | (4,2,dim=22): A=2^17.74
+
+=== 4. GPU uint32 cubic finite-difference filter (RX 7900 XTX, 6144 ALUs @ 2.5 GHz) ===
+  rootn [2^10, 2^44) (2^69.6 pairs):  9.4 XTX-yr (5 ops/pair) .. 18.9 XTX-yr (10 ops/pair)
+  pown  [2^11, 2^44) (2^68.6 pairs):  4.7 XTX-yr (5 ops/pair) ..  9.4 XTX-yr (10 ops/pair)
+  rootn [2^16, 2^38) (2^69.0 pairs):  6.2 XTX-yr (5 ops/pair) .. 12.5 XTX-yr (10 ops/pair)
+  pown  [2^16, 2^38) (2^68.0 pairs):  3.1 XTX-yr (5 ops/pair) ..  6.2 XTX-yr (10 ops/pair)
+
+### slz_verify.py
+=== Real-scale rootn per-n univariate SLZ at n ~ 2^26 ===
+n~2^26 T_x=103 d=2 m=1 logN= 4 (box=2^5) dim= 4 lll=   0.1ms good= 2 vanish=[0, 1] indep=True res_deg=2 j0_root=True
+n~2^26 T_x=103 d=3 m=1 logN= 5 (box=2^6) dim= 5 lll=   0.0ms good= 2 vanish=[0, 1] indep=True res_deg=3 j0_root=True
+n~2^26 T_x=103 d=3 m=2 logN= 6 (box=2^7) dim=12 lll=   0.2ms good=11 vanish=[0, 1, 2, 3, 4] indep=True res_deg=12 j0_root=True
+n~2^26 T_x=103 d=4 m=2 logN= 7 (box=2^8) dim=15 lll=   0.5ms good=10 vanish=[0, 1, 2, 3, 4] indep=True res_deg=11 j0_root=True
+n~2^26 T_x=103 d=4 m=3 logN= 8 (box=2^9) dim=28 lll=   4.3ms good=21 vanish=[0, 1, 2, 3, 4] indep=True res_deg=23 j0_root=True
+n~2^26 T_x=248 d=5 m=2 logN= 8 (box=2^9) dim=18 lll=   0.7ms good=13 vanish=[0, 1, 2, 3, 4] indep=True res_deg=11 j0_root=True
+n~2^26 T_x=248 d=5 m=3 logN= 9 (box=2^10) dim=34 lll=  17.2ms good=24 vanish=[0, 1, 2, 3, 4] indep=True res_deg=28 j0_root=True
+n~2^26 T_x=248 d=6 m=3 logN=10 (box=2^11) dim=40 lll=  42.0ms good=24 vanish=[0, 1, 2, 3, 4] indep=True res_deg=28 j0_root=True
+
+=== At n ~ 2^20 and n ~ 2^32 ===
+n~2^20 T_x=248 d=4 m=2 logN=10 (box=2^11) dim=15 lll=   0.4ms good= 9 vanish=[0, 1, 2, 3, 4] indep=True res_deg=9 j0_root=True
+n~2^20 T_x=248 d=5 m=3 logN=12 (box=2^13) dim=34 lll=  20.0ms good=22 vanish=[0, 1, 2, 3, 4] indep=True res_deg=26 j0_root=True
+n~2^20 T_x=248 d=6 m=3 logN=13 (box=2^14) dim=40 lll=  57.2ms good=25 vanish=[0, 1, 2, 3, 4] indep=True res_deg=27 j0_root=True
+n~2^32 T_x=248 d=4 m=2 logN= 5 (box=2^6) dim=15 lll=   0.2ms good= 0 vanish=[] indep=False res_deg=None j0_root=False
+n~2^32 T_x=248 d=6 m=3 logN= 7 (box=2^8) dim=40 lll=  25.0ms good=16 vanish=[0, 1, 2, 3, 4] indep=True res_deg=33 j0_root=True
+
