@@ -5,3 +5,5 @@ __pycache__/
 compoundnf-colab/data/exact.txt
 compoundnf-colab/data/ltab.bin
 compoundnf-colab/release/
+pown-big/release/
+pown-big/data/
