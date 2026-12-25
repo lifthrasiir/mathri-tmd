@@ -2,7 +2,21 @@
 
 Search for hard-to-round cases of binary64 `pown(x, n) = x^n` with `|n| > 2^53`, the region where mathri's `mathri_pown_cr` may fail for want of a search (mathri `docs/pow.md`, section `pown`). It runs on the local RX 7900 XTX.
 
-Status: the kernel is validated against brute force, edge tasks included. The production run started on 2026-12-24 (`tools/go.sh`: the edge checks, then `run.py local`) at 90% of the GPU's time, about 31 h. Stage 2 then writes `release/pown.wc` (every case found, complete for `m > 101`), to be published as a GitHub release with its `.xz` and `SHA256SUMS`.
+Status: the search is done. Every `(x, n)` with `m > 101` is in `pown.wc.xz` (1,861,134 cases found, 1,156,819 of them above `m = 101`), published as the GitHub release [`pown-big-wc`](https://github.com/lifthrasiir/mathri-tmd/releases/tag/pown-big-wc). The worst is `m = 121.23`. See [Results](#results).
+
+## Results
+
+The run (2026-12-24 to 25, 812 pieces, about 30 h: 70% of the GPU's time for the edge checks, 90% for production) had no window it could not search: no LLL failure, no enumeration past its cap, no coefficient past 2^25. It gave 1,918,785 candidates. Stage 2 (arb, 512 bits, 3 minutes) kept 1,861,134 cases; the other 56,602 are results below `2^-1022` near a point of the normal grid that is no boundary there.
+
+| x | n | m | boundary |
+|---|---|---|---|
+| 0x1.0000000000007p+0 | −40381421968974318 | 121.23 | midpoint |
+| 0x1.ffffffffffff9p-1 | −49714065694410889 | 121.02 | float |
+| 0x1.fffffffffffffp-1 | 3229682876756092705 | 119.86 | float |
+| 0x1.0000000000010p+0 | −53696484180796639 | 119.69 | float |
+| 0x1.fffffffffffb2p-1 | −69956781385261830 | 119.17 | midpoint |
+
+The counts follow a random model: 1,156,819 cases with `m > 101` predict about 2,260 with `m > 110` (2,292 found) and a maximum near 121.1.
 
 ## Usage
 
